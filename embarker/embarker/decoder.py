@@ -243,6 +243,10 @@ class MultiContainer:
         self._executor = ThreadPoolExecutor(max_workers=len(self._containers))
         self._last_frame_cache.clear()
 
+    def replace_container(self, container_id, container):
+        index = [c.id for c in self._containers].index(container_id)
+        self._containers[index] = container
+
     def serialize(self):
         return {
             'type': 'multi',

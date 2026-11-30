@@ -5,7 +5,7 @@ from PySide6 import QtCore
 import numpy as np
 
 from embarker.decoder import (
-    VideoContainer, build_container, deserialize_container)
+    VideoContainer, MultiContainer, build_container, deserialize_container)
 from embarker import preferences
 
 
@@ -171,14 +171,37 @@ class Playlist(QtCore.QObject):
         self.build_playlist()
 
     def replace_media(
-            self, media_path, container_id, metadata=None, keep_id=True):
-        container = build_container(
-            media_path, metadata,
-            container_id if keep_id else None)
+            self, media_path, container_id, metadata=None,
+            sub_container_id=None, keep_id=True):
+
+        index = [c.id for c in self._containers].index(container_id)
+        original_container = self._containers[index]
+        is_multi_container = isinstance(original_container, MultiContainer)
+
+        # Create new container
+        if is_multi_container:
+            new_id = (sub_container_id or container_id) if keep_id else None
+            container = build_container(media_path, metadata, new_id)
+        else:
+            if sub_container_id is not None:
+                raise ValueError(
+                    'sub_container_id argument can only be used if '
+                    'container_id is a MultiContainer')
+            new_id = container_id if keep_id else None
+            container = build_container(media_path, metadata, new_id)
+
         if not container:
             return
-        index = [c.id for c in self._containers].index(container_id)
-        self._containers[index] = container
+
+        # Replace container
+        if not is_multi_container:
+            self._containers[index] = container
+        elif not sub_container_id:
+            sub_container_id = original_container.main_container.id
+            original_container.replace_container(sub_container_id, container)
+        else:
+            original_container.replace_container(sub_container_id, container)
+
         self.build_playlist()
 
     def add_medias(

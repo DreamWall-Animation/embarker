@@ -1,5 +1,6 @@
 import os
 import base64
+import traceback
 from functools import partial
 
 from PySide6 import QtWidgets, QtCore, QtGui
@@ -321,7 +322,10 @@ class EmbarkerMainWindow(QtWidgets.QMainWindow):
         playlist_menu.addAction(self.actionregistry.get('InsertMediasAfter'))
         playlist_menu.addSeparator()
         playlist_menu.addAction(self.actionregistry.get('LoadComparisonMedia'))
-        playlist_menu.addAction(self.actionregistry.get('ClearComparisonMedia'))
+        action = self.actionregistry.get('ClearComparisonMedia')
+        playlist_menu.addAction(action)
+        action = self.actionregistry.get('ClearAllComparisonMedias')
+        playlist_menu.addAction(action)
         playlist_menu.addMenu(ComparisonLayoutMenu())
         playlist_menu.addSeparator()
         playlist_menu.addAction(self.actionregistry.get('RemoveCurrentMedia'))
@@ -518,9 +522,15 @@ class EmbarkerMainWindow(QtWidgets.QMainWindow):
         if condition:
             user_color = self.preferences.get('user_color')
             self.canvas.model.metadata['user_color'] = user_color
+        self.update_docks()
 
+    def update_docks(self):
         for widget in self.docks + self.toolbars:
-            widget.update_view()
+            try:
+                widget.update_view()
+            except BaseException:
+                print(traceback.format_exc())
+                pass
 
     def current_frame_changed(self):
         if self.media_player.is_playing():
@@ -533,8 +543,7 @@ class EmbarkerMainWindow(QtWidgets.QMainWindow):
         self.veilsettings.update()
         if not self.canvas.model.is_null():
             self.canvas.update()
-        for widget in self.docks + self.toolbars:
-            widget.update_view()
+        self.update_docks()
 
     def playing_state_changed(self, state):
         if not state:

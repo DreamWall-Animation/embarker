@@ -61,6 +61,16 @@ def get_default_actions(mainwindow):
             'shortcut': 'CTRL+C',
         },
         {
+            'id': 'ClearAllComparisonMedias',
+            'text': 'Clear all comparison medias',
+            'category': 'Playlist',
+            'icon': None,
+            'group': None,
+            'method': ebc.clear_all_container_comparisons,
+            'checkable': False,
+            'shortcut': None,
+        },
+        {
             'id': 'ClearComparisonMedia',
             'text': 'Clear comparison media',
             'category': 'Playlist',

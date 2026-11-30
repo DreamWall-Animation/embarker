@@ -320,7 +320,10 @@ def compare_container_with_file(
         media_path: str,
         container_id: str | None = None,
         metadata: dict | None = None,
-        update_playlist: bool = True) -> MultiContainer:
+        update_playlist: bool = True) -> tuple[MultiContainer, VideoContainer]:
+    """
+    Create a Side by side comparison.
+    """
     metadata = metadata or {}
     playlist = get_session().playlist
     container = (
@@ -341,7 +344,17 @@ def compare_container_with_file(
 
     if update_playlist:
         playlist.build_playlist()
-    return container
+
+    return main_container, side_container
+
+
+@catch_error
+@busy_cursor
+@log_debug_command
+def clear_all_container_comparisons():
+    for container in get_session().playlist.containers:
+        clear_container_comparisons(container.id, update_playlist=False)
+    get_session().playlist.build_playlist()
 
 
 @catch_error
@@ -418,7 +431,16 @@ def is_playing():
 
 @catch_error
 @log_debug_command
-def replace_media(media_path, container_id, metadata=None):
+def replace_media(
+        media_path, container_id, metadata=None, sub_container_id=None):
+    """
+    media_path: str = file_path to use
+    container_id: str = main container id to replace media.
+    metadata: dict = metadata to set
+    sub_container_id: str =
+        if container_id is a MultiContainer, sub_container_id allow to specify
+        which media must be replaced. If no value, first media is changed.
+    """
     playing = get_main_window().media_player.is_playing()
     if playing:
         get_main_window().media_player.pause()
@@ -426,6 +448,7 @@ def replace_media(media_path, container_id, metadata=None):
         media_path=media_path,
         container_id=container_id,
         metadata=metadata,
+        sub_container_id=sub_container_id,
         keep_id=True)
     set_frame(get_session().playlist.frame)
     if playing:
