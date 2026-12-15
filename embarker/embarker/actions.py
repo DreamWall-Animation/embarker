@@ -541,7 +541,7 @@ def get_default_actions(mainwindow):
             'group': None,
             'method': ebc.toggle_side_by_side,
             'checkable': True,
-            'shortcut': None
+            'shortcut': QtGui.QKeySequence(Qt.Key_K)
         },
         {
             'id': 'ToggleLoopMode',
