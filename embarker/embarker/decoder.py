@@ -8,6 +8,7 @@ import numpy as np
 import OpenImageIO as oiio
 from PySide6 import QtCore, QtGui
 
+from embarker import preferences
 from embarker.audio import create_silence_samples, extract_audio_samples
 
 
@@ -325,6 +326,9 @@ class MultiContainer:
         return np.zeros((h, w, channels), dtype=np.uint8)
 
     def decode_frame(self, frame):
+        if preferences.get('side_by_side', True) is False:
+            return self.main_container.decode_frame(frame)
+
         raw = list(self._executor.map(
             lambda c: self._frame_or_fallback(c, frame), self._containers))
         if not self.has_alpha:

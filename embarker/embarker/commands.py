@@ -885,6 +885,17 @@ def toggle_onionskin(*_):
 
 @catch_error
 @log_debug_command
+def toggle_side_by_side(*_):
+    action = get_main_window().actionregistry.get('ToggleSideBySide')
+    preferences.set('side_by_side', action.isChecked())
+    for container in get_session().playlist.containers:
+        if isinstance(container, MultiContainer):
+            get_session().clear_container_cache(container.id)
+    set_frame(get_frame())
+
+
+@catch_error
+@log_debug_command
 def toggle_dock(dock_object_name):
     action = next((
         d.toggleViewAction()

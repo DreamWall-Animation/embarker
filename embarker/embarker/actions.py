@@ -534,6 +534,16 @@ def get_default_actions(mainwindow):
             'shortcut': QtGui.QKeySequence(Qt.CTRL | Qt.Key_W),
         },
         {
+            'id': 'ToggleSideBySide',
+            'text': 'Display side by side',
+            'category': 'View',
+            'icon': None,
+            'group': None,
+            'method': ebc.toggle_side_by_side,
+            'checkable': True,
+            'shortcut': None
+        },
+        {
             'id': 'ToggleLoopMode',
             'text': 'Loop On/Off',
             'category': 'Navigation',

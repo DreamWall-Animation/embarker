@@ -229,6 +229,9 @@ class EmbarkerMainWindow(QtWidgets.QMainWindow):
         state = self.preferences.get('mute', False)
         self.actionregistry.get('ToggleMute').setChecked(state)
 
+        state = self.preferences.get('side_by_side', True)
+        self.actionregistry.get('ToggleSideBySide').setChecked(state)
+
         state = self.preferences.get('mute_annotations', False)
         self.session.playlist.mute_annotations = state
         self.canvas.mute = state
@@ -322,6 +325,8 @@ class EmbarkerMainWindow(QtWidgets.QMainWindow):
         playlist_menu.addAction(self.actionregistry.get('InsertMediasAfter'))
         playlist_menu.addSeparator()
         playlist_menu.addAction(self.actionregistry.get('LoadComparisonMedia'))
+        action = self.actionregistry.get('ToggleSideBySide')
+        playlist_menu.addAction(action)
         action = self.actionregistry.get('ClearComparisonMedia')
         playlist_menu.addAction(action)
         action = self.actionregistry.get('ClearAllComparisonMedias')
