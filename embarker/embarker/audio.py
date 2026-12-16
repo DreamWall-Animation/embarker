@@ -1,3 +1,5 @@
+import traceback
+
 import numpy as np
 import sounddevice
 from pydub import AudioSegment
@@ -50,10 +52,25 @@ class AudioPlayer:
         self.samples = samples
 
     def start(self):
-        self.stream.start()
+        if not self.stream.active:
+            if not self.stream.stopped:
+                # Stream was aborted (e.g. callback error or device issue)
+                self.stream.stop()
+            self.stream.start()
         self.playing = True
 
     def callback(self, outdata, frames_count, time_, status):
+        if status:
+            print(f'Audio stream status: {status}')
+        try:
+            self._fill_buffer(outdata, frames_count)
+        except Exception:
+            # Never let an exception escape: PortAudio would abort the
+            # stream and the audio clock (which drives video) would freeze.
+            traceback.print_exc()
+            outdata.fill(0)
+
+    def _fill_buffer(self, outdata, frames_count):
         self.time = self.frame_index / self.samplerate
 
         if not self.playing:
@@ -82,6 +99,7 @@ class AudioPlayer:
         self.frame_index += frames_to_write
 
     def seek(self, seconds):
+        self.play_range_active = False
         self.frame_index = int(seconds * self.samplerate)
 
     def pause(self):
